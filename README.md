@@ -66,6 +66,7 @@ Add groups to any profile with `--groups`, for example `./bootstrap.sh --profile
 | `--groups a,b` | Extra package groups |
 | `--webapps` | Add launcher entries (with icons) for the bound web apps. The keys work without this |
 | `--browser` | Install Google Chrome (AUR, through Omarchy's installer), make it the default, and drop Omarchy's `--load-extension` Chrome flag (see [docs/apps.md](docs/apps.md)) |
+| `--radio` | Add the Radio Atlas bar plugin, which uses the network (see below). Re-applies the bar layout, after a backup |
 | `--bar`, `--theme` | Re-apply the bar layout or theme. Both are applied on the first run only, so later changes you make are kept |
 | `--only a,b`, `--skip a,b` | Run or skip steps: `packages hypr font theme bar screensaver webapps browser voxtype services verify` |
 | `--yes` | Don't ask for confirmation |
@@ -105,8 +106,8 @@ Or let the script do only that: `./bootstrap.sh --only hypr`.
 ## Where things come from
 
 - **Arch repos**: everything not marked otherwise.
-- **Omarchy's own installers** (`omarchy install ...`): VS Code, Steam, Xbox controller support, Voxtype, NordVPN, Tailscale, and Chrome with `--browser`.
-- **AUR**: `etcher-bin`, `raw-thumbnailer`, and `google-chrome` with `--browser`.
+- **Omarchy's own installers** (`omarchy install ...`): VS Code, Steam, Xbox controller support, Voxtype, NordVPN, Tailscale, and Chrome with `--browser`. These pull AUR packages too, not just Arch ones: VS Code (`visual-studio-code-bin`), NordVPN (`nordvpn-bin`), Xbox controller support (`xpadneo-dkms`) and Voxtype (`voxtype-bin`) are AUR packages that Omarchy ships prebuilt from its own package repo (pkgs.omarchy.org), and Chrome (`google-chrome`) is built from the AUR.
+- **AUR, from this repo's lists**: `etcher-bin`, `raw-thumbnailer`.
 - **Third-party bar plugins** from GitHub, each pinned to the commit below. Bar plugins run as unsandboxed code in the Omarchy shell, so the script installs exactly that commit:
 
   | Plugin | Profile | Repo | Commit |
@@ -115,7 +116,9 @@ Or let the script do only that: `./bootstrap.sh --only hypr`.
   | Battery | laptop | [AROICE-HQ/omarchy-battery](https://github.com/AROICE-HQ/omarchy-battery) | `50ce81e5f19e` |
   | Task manager | laptop | [rookepoole/omasys](https://github.com/rookepoole/omasys) | `00973d3b4109` |
   | Portwatch | laptop | [ZerubbabelT/portwatch](https://github.com/ZerubbabelT/portwatch) | `79d9d3705e47` |
-  | Radio Atlas | laptop | [AksharP5/omarchy-radio-atlas](https://github.com/AksharP5/omarchy-radio-atlas) | `d8f10a5a2187` |
+  | Radio Atlas | opt-in, `--radio` | [AksharP5/omarchy-radio-atlas](https://github.com/AksharP5/omarchy-radio-atlas) | `d8f10a5a2187` |
+
+  Radio Atlas is off unless you pass `--radio`, because it's the one plugin that talks to the internet: it streams third-party radio stations, looks them up on radio-browser.info, and runs a small local proxy for playback.
 
   SysMon also gets a small local patch that hides the GPU reading when there's no GPU to read ([config/omarchy/patches](config/omarchy/patches/README.md)).
 - **Web app icons** (with `--webapps`) come from [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) via jsDelivr.

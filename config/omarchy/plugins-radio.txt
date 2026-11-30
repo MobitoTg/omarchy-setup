@@ -1,0 +1,5 @@
+# Opt-in bar plugins that use the network; installed only with --radio.
+# Same format and pinning as plugins.txt: <plugin-id> <git-url> <commit>
+# Radio Atlas streams third-party internet radio stations, looks them up on
+# radio-browser.info, and runs a small local proxy for playback.
+akshar.radio-atlas https://github.com/AksharP5/omarchy-radio-atlas.git d8f10a5a2187efc5e0d9c3300e2e5409615fe1ea

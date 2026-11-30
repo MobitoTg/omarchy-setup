@@ -17,7 +17,7 @@ INPUT_REQUIRE='require("hypr.mbito.input") -- omarchy-setup'
 DEFAULT_PROFILE=lite
 
 ALL_STEPS="packages hypr font theme bar screensaver webapps browser voxtype services verify"
-PROFILE="" EXTRA_GROUPS="" ONLY="" SKIP="" WANT_BAR=0 WANT_THEME=0 WANT_WEBAPPS=0 WANT_BROWSER=0 ASSUME_YES=0
+PROFILE="" EXTRA_GROUPS="" ONLY="" SKIP="" WANT_BAR=0 WANT_THEME=0 WANT_WEBAPPS=0 WANT_BROWSER=0 WANT_RADIO=0 ASSUME_YES=0
 STUB_BACKUP="" NO_SESSION=0 DEFERRED=()
 
 usage() {
@@ -29,6 +29,8 @@ Usage: ./bootstrap.sh [options]
   --dry-run          print what would change; change nothing
   --webapps          create launcher entries for the bound web apps
   --browser          install Google Chrome and make it the default browser
+  --radio            add the Radio Atlas bar plugin (streams internet radio;
+                     re-applies the bar layout, after a backup)
   --only a,b         run only these steps
   --skip a,b         skip these steps
   --bar              overwrite the bar layout again (it is applied on the first run)
@@ -58,6 +60,7 @@ while (($#)); do
   --theme) WANT_THEME=1 ;;
   --webapps) WANT_WEBAPPS=1 ;;
   --browser) WANT_BROWSER=1 ;;
+  --radio) WANT_RADIO=1 WANT_BAR=1 ;;
   --yes | -y) ASSUME_YES=1 ;;
   -h | --help) usage; exit 0 ;;
   *) usage >&2; die "unknown option: $1" ;;
@@ -452,14 +455,23 @@ add_pinned_plugin() {
 step_bar() {
   step "bar"
   local src dest="$HOME/.config/omarchy/shell.json" want id url commit extra patch pid pdir
+  local radio="$REPO/config/omarchy/plugins-radio.txt" radio_ids='[]'
   src=$(profile_file omarchy/shell.json) || src="$REPO/config/omarchy/shell.json"
+  # Opt-in network plugins (--radio) go in the centre-right of the bar, before
+  # the update indicator.
+  if ((WANT_RADIO)); then
+    radio_ids=$(list_lines "$radio" | awk '{ print $1 }' | jq -R . | jq -s .)
+  fi
   # Keep the "plugins" entries already in the user's file (installers such as
   # voxtype's add their own there); everything else comes from the repo.
-  if [[ -f $dest ]] && jq -e . "$dest" >/dev/null 2>&1; then
-    want=$(jq -S --slurpfile cur "$dest" '.plugins = ((.plugins + ($cur[0].plugins // [])) | unique_by(.id))' "$src")
-  else
-    want=$(jq -S . "$src")
-  fi
+  want=$(jq -S --argjson add "$radio_ids" --slurpfile cur <(if [[ -f $dest ]] && jq -e . "$dest" >/dev/null 2>&1; then cat "$dest"; else echo '{}'; fi) '
+    .plugins = ((.plugins + ($cur[0].plugins // [])) | unique_by(.id))
+    | reduce $add[] as $id (.;
+        .bar.layout.centerEnd |= ((. // []) as $ce
+          | if any($ce[]; .id == $id) then $ce
+            else ($ce | map(.id) | index("omarchy.system-update")) as $i
+              | if $i then $ce[:$i] + [{id: $id}] + $ce[$i:] else $ce + [{id: $id}] end
+            end))' "$src")
   if [[ -f $dest ]] && [[ $(jq -S . "$dest" 2>/dev/null) == "$want" ]]; then
     ok "bar layout matches ${src#"$REPO"/}"
   elif ! first_run && ((!WANT_BAR)); then
@@ -482,7 +494,8 @@ step_bar() {
       continue
     fi
     add_pinned_plugin "$id" "$url" "$commit"
-  done < <(list_lines "$REPO/config/omarchy/plugins.txt"; list_lines "$PDIR/omarchy/plugins.txt")
+  done < <(list_lines "$REPO/config/omarchy/plugins.txt"; list_lines "$PDIR/omarchy/plugins.txt"
+    if ((WANT_RADIO)); then list_lines "$radio"; fi)
 
   # Local plugin patches: config/omarchy/patches/<plugin-id>.patch, applied with
   # git apply. Re-run after `omarchy plugin update` resets a plugin.
