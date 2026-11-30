@@ -1,0 +1,12 @@
+# Editor and OS cruft
+*.swp
+*~
+.vscode/
+.idea/
+.DS_Store
+
+# Local secrets and overrides
+.env
+*.local
+*.secret
+*.log

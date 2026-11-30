@@ -1,0 +1,12 @@
+# Launcher entries for every bound web app URL. Optional step: bootstrap.sh
+# installs these only with --webapps (or --only webapps).
+# Columns (tab separated): name, url, icon (URL, Omarchy icon name, or "-" to fetch the site icon)
+# Discord and X ship with Omarchy and are not listed.
+Claude	https://claude.ai	https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/claude-ai.png
+GitHub	https://github.com	https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/github.png
+Mbito PM	https://mbitopm.com	-
+eBay	https://www.ebay.com	https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/ebay.png
+Amazon	https://www.amazon.com	https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/amazon.png
+ChatGPT	https://chatgpt.com	https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/chatgpt.png
+Apple Music	https://music.apple.com	https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/apple-music.png
+Xbox Cloud Gaming	https://www.xbox.com/en-US/play	https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/xbox.png

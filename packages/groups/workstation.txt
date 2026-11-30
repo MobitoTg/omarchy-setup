@@ -1,0 +1,7 @@
+# Creative and dev tools (desktop and laptop profiles). Too heavy for lite.
+kdenlive
+obs-studio
+xournalpp
+clang
+llvm
+xorg-server-xvfb

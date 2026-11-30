@@ -1,0 +1,6 @@
+# Opt-in only: no profile includes this group. Add it with --groups vpn.
+# NordVPN is a paid service; its installer adds a daemon and the nordvpn group,
+# then offers a reboot. Tailscale's installer enables tailscaled. Logging in to
+# either is a manual step afterwards (see docs/apps.md).
+@install service nordvpn|nordvpn-bin|reboot
+@install service tailscale|tailscale

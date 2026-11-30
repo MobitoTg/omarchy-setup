@@ -1,0 +1,5 @@
+# Photo editing and tethering (Darktable is bound to SUPER + SHIFT + P on the desktop).
+darktable
+gphoto2
+libraw
+aur:raw-thumbnailer

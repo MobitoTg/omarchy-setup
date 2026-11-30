@@ -1,0 +1,2 @@
+# Voice dictation (Omarchy's voxtype installer).
+@install dictation voxtype|voxtype-bin

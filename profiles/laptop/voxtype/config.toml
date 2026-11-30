@@ -1,0 +1,5 @@
+# Laptop voxtype extras, merged key by key into ~/.config/voxtype/config.toml.
+# The shared base is whatever `omarchy install dictation voxtype` writes.
+[text]
+spoken_punctuation = true
+smart_auto_submit = true

@@ -1,0 +1,6 @@
+# Laptop bar plugins (third-party): <plugin-id> <git-url> <commit>
+# Pinned like ../../../config/omarchy/plugins.txt; review before bumping.
+io.github.aryan-techie.battery https://github.com/AROICE-HQ/omarchy-battery.git 50ce81e5f19e099901d400df970043e835293d5d
+omasys.task-manager https://github.com/rookepoole/omasys.git 00973d3b4109b3921e30385e068485852aba9ef2
+zeru.portwatch https://github.com/ZerubbabelT/portwatch.git 79d9d3705e4712edd51d5cd97ac3212899adde5a
+akshar.radio-atlas https://github.com/AksharP5/omarchy-radio-atlas.git d8f10a5a2187efc5e0d9c3300e2e5409615fe1ea

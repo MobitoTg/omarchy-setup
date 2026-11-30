@@ -1,0 +1,9 @@
+# Laptop-only packages: disk, firmware and hardware tools.
+smartmontools
+ddrescue
+lshw
+ntfs-3g
+ntfsprogs
+fwupd
+sshfs
+nano

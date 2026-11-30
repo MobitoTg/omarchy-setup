@@ -1,0 +1,25 @@
+diff --git i/BarWidget.qml w/BarWidget.qml
+index f0bb503..72ac0d5 100644
+--- i/BarWidget.qml
++++ w/BarWidget.qml
+@@ -22,12 +22,16 @@ BarWidget {
+   readonly property bool collapsed: iconMode && root.setting("collapse", false) === true
+     && !(bar && bar.centerSectionRevealHeld === true && bar.centerHoverRevealSuppressed !== true)
+ 
++  // mbito patch: "gpu" setting is "auto" (default; hide when no GPU usage is readable,
++  // i.e. no standalone GPU), "show" or "hide".
++  readonly property string gpuMode: String(root.setting("gpu", "auto"))
++  readonly property bool showGpu: gpuMode === "show" || (gpuMode !== "hide" && gpuPercent >= 0)
+   readonly property string pluginDir: Model.pluginDirFrom(Qt.resolvedUrl("."), Quickshell.env("HOME"), root.moduleName)
+   readonly property string displayText: vertical
+-    ? "C " + Math.round(cpuPercent) + "%\nR " + Math.round(memoryPercent) + "%\nG "
+-      + (gpuPercent >= 0 ? Math.round(gpuPercent) + "%" : "--")
+-    : "CPU " + Math.round(cpuPercent) + "%  ·  RAM " + Math.round(memoryPercent) + "%  ·  GPU "
+-      + (gpuPercent >= 0 ? Math.round(gpuPercent) + "%" : "N/A")
++    ? "C " + Math.round(cpuPercent) + "%\nR " + Math.round(memoryPercent) + "%"
++      + (showGpu ? "\nG " + (gpuPercent >= 0 ? Math.round(gpuPercent) + "%" : "--") : "")
++    : "CPU " + Math.round(cpuPercent) + "%  ·  RAM " + Math.round(memoryPercent) + "%"
++      + (showGpu ? "  ·  GPU " + (gpuPercent >= 0 ? Math.round(gpuPercent) + "%" : "N/A") : "")
+ 
+   function refresh() {
+     if (root.pluginDir !== "" && !statsProc.running) statsProc.running = true

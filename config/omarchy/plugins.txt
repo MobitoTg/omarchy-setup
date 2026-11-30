@@ -1,0 +1,5 @@
+# Third-party bar plugins for every profile: <plugin-id> <git-url> <commit>
+# Each one is pinned: bootstrap.sh installs exactly this commit. Plugins run
+# as unsandboxed code inside the Omarchy shell, so review a new commit before
+# bumping the pin. `omarchy plugin update` moves a plugin past its pin.
+kyeotic.sysmon https://github.com/kyeotic/sysmon.git 5971090e1d56f34f2c3950855e9c588e8720dee8

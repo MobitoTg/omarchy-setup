@@ -1,0 +1,5 @@
+# Gaming. RetroArch cores run through Steam.
+@install gaming steam|steam
+libretro-mupen64plus-next
+# Xbox controller driver. Ends by offering a reboot, so bootstrap runs it last.
+@install gaming xbox-controllers|xpadneo-dkms|reboot

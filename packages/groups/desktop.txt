@@ -1,0 +1,7 @@
+# Desktop workstation tools.
+aur:etcher-bin
+postgresql
+playerctl
+linux-headers
+usbutils
+ethtool

@@ -1,0 +1,17 @@
+# Packages for every profile. One entry per line:
+#   pkg                            -> omarchy pkg add pkg
+#   aur:pkg                        -> omarchy pkg aur add pkg
+#   @<omarchy args>|<pkg>          -> omarchy <omarchy args>, only if <pkg> is missing
+#   @<omarchy args>|<pkg>|reboot   same, but run after everything else because
+#                                     the installer ends by offering a reboot
+# Drivers, firmware and Omarchy's own packages are left to the Omarchy
+# installer and never listed here.
+
+# VS Code (SUPER + SHIFT + N opens it).
+@install editor vscode|visual-studio-code-bin
+# GitHub CLI.
+github-cli
+# The font the lite and desktop profiles use (Liberation Mono).
+ttf-liberation
+# Docker TUI.
+lazydocker
