@@ -1,0 +1,2 @@
+# <source-id> <clone-id>: built-in plugins to clone before patching
+omarchy.agents mbito.agents

@@ -497,6 +497,14 @@ step_bar() {
   done < <(list_lines "$REPO/config/omarchy/plugins.txt"; list_lines "$PDIR/omarchy/plugins.txt"
     if ((WANT_RADIO)); then list_lines "$radio"; fi)
 
+  # Cloned built-in plugins: config/omarchy/clones.txt lists "<source-id> <clone-id>".
+  # The clone is the editable copy a patch below applies to.
+  local csrc cid
+  while read -r csrc cid _; do
+    [[ -n $cid ]] || continue
+    if [[ -d $HOME/.config/omarchy/plugins/$cid ]]; then ok "plugin $cid"; else run omarchy plugin clone "$csrc" || warn "plugin $cid failed to clone"; fi
+  done < <(list_lines "$REPO/config/omarchy/clones.txt")
+
   # Local plugin patches: config/omarchy/patches/<plugin-id>.patch, applied with
   # git apply. Re-run after `omarchy plugin update` resets a plugin.
   for patch in "$REPO"/config/omarchy/patches/*.patch; do

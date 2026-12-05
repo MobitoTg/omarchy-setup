@@ -1,0 +1,222 @@
+diff --git a/Panel.qml b/Panel.qml
+index 33a0627..5cd36c1 100644
+--- a/Panel.qml
++++ b/Panel.qml
+@@ -68,6 +68,10 @@ Panel {
+       for (var k = 0; k < addProviders.length; k++) choices.push({ kind: "choice", index: k })
+       rows.push(choices)
+     } else if (addStage === "") {
++      if (!blankSlate) {
++        rows.push([{ kind: "quick", index: 0 }, { kind: "quick", index: 1 }])
++        rows.push([{ kind: "quick", index: 2 }, { kind: "quick", index: 3 }])
++      }
+       // Accounts count in the same order as accountEntries. Only what can be
+       // done is a stop: one that isn't active offers Autoswitch beside Use, a
+       // lapsed sign-in comes first, and the active account with nothing to
+@@ -345,6 +349,62 @@ Panel {
+     Util.execArgv(addPrivate ? ["omarchy-launch-browser", "--private", addUrl] : ["omarchy-launch-browser", addUrl])
+   }
+ 
++  readonly property var quickLaunchItems: [
++    { id: "gemini-desktop", iconId: "gemini", title: "Gemini", subtitle: "Desktop", tooltip: "Open Gemini desktop app" },
++    { id: "agy-terminal", iconId: "agy", title: "Antigravity", subtitle: "Terminal", tooltip: "Open Antigravity terminal session" },
++    { id: "claude-tmux", iconId: "claude", title: "Claude", subtitle: "tmux", tooltip: "Open Claude session in tmux" },
++    { id: "claude-desktop", iconId: "claude", title: "Claude", subtitle: "Desktop", tooltip: "Open Claude desktop app" }
++  ]
++
++  function launchQuickItem(index) {
++    var item = quickLaunchItems[index]
++    if (!item) return
++    if (item.id === "gemini-desktop") launchGeminiDesktop()
++    else if (item.id === "agy-terminal") launchAntigravityTerminal()
++    else if (item.id === "claude-tmux") launchClaudeTerminal()
++    else if (item.id === "claude-desktop") launchClaudeDesktop()
++  }
++
++  function launchGeminiDesktop() {
++    root.close()
++    Util.execArgv(["setsid", "uwsm-app", "--", "gemini-desktop"])
++  }
++
++  function launchAntigravityTerminal() {
++    root.close()
++    Util.execArgv([
++      "bash", "-lc",
++      '[[ -d "$HOME/Work" ]] && cd "$HOME/Work" || cd "$HOME"; exec omarchy-launch-tui --app-id=org.omarchy.agent agy'
++    ])
++  }
++
++  function launchClaudeTerminal() {
++    root.close()
++    Util.execArgv([
++      "bash", "-lc",
++      'dir="$HOME"; [[ -d "$HOME/Work" ]] && dir="$HOME/Work"; cd "$dir"; ' +
++      'home=$(omarchy-agent-account-home claude 2>/dev/null || true); ' +
++      'if tmux has-session -t =claude 2>/dev/null && [[ -z "$(tmux list-clients -t =claude 2>/dev/null)" ]]; then ' +
++      'exec omarchy-launch-tui --app-id=org.omarchy.agent tmux attach-session -t =claude; ' +
++      'fi; ' +
++      'name=claude; ' +
++      'if tmux has-session -t "=$name" 2>/dev/null; then ' +
++      'n=2; while tmux has-session -t "=claude-$n" 2>/dev/null; do n=$((n + 1)); done; name="claude-$n"; ' +
++      'fi; ' +
++      'claude_bin=$(command -v claude || echo "$HOME/.local/bin/claude"); ' +
++      'if [[ -n "$home" ]]; then ' +
++      'exec omarchy-launch-tui --app-id=org.omarchy.agent tmux new-session -s "$name" -c "$dir" -- env -u CLAUDE_CONFIG_DIR "OMARCHY_AGENT_CLAUDE_HOME=$home" "CLAUDE_CONFIG_DIR=$home" "PATH=$PATH" "$claude_bin" --permission-mode auto; ' +
++      'else ' +
++      'exec omarchy-launch-tui --app-id=org.omarchy.agent tmux new-session -s "$name" -c "$dir" -- env -u CLAUDE_CONFIG_DIR "OMARCHY_AGENT_CLAUDE_HOME=" "PATH=$PATH" "$claude_bin" --permission-mode auto; ' +
++      'fi'
++    ])
++  }
++
++  function launchClaudeDesktop() {
++    root.close()
++    Util.execArgv(["setsid", "uwsm-app", "--", "claude-desktop"])
++  }
++
+   // A few ways into making Omarchy your own, handed to the default agent.
+   readonly property var starterPrompts: [
+     { glyph: "󰏘", label: Commons.I18n.t("agents.theme"), prompt: "Make me a new Omarchy theme. Ask me what look or inspiration I have in mind, then build it following the Omarchy skill's theming guide and switch to it." },
+@@ -394,6 +454,7 @@ Panel {
+     else if (target.kind === "add") addStage !== "" ? cancelAdd() : addAccount()
+     else if (target.kind === "choice") chooseAddProvider(addProviders[target.index].providerId)
+     else if (target.kind === "launch") launchAgent()
++    else if (target.kind === "quick") launchQuickItem(target.index)
+     else if (target.kind === "starter") startPrompt(starterPrompts[target.index].prompt)
+     else if (target.kind === "providerSignin") signInAgain(providers[target.index], null)
+     else if (target.kind === "signin") signInAgain(pickedEntry.provider, pickedEntry.account)
+@@ -1099,6 +1160,46 @@ Panel {
+             width: column.width
+           }
+ 
++          // ---------- Quick Launch (2x2) ----------
++          Column {
++            visible: root.addStage === "" && !root.blankSlate
++            width: parent.width
++            spacing: Style.space(10)
++
++            PanelSeparator { foreground: root.foreground }
++
++            PanelSectionHeader {
++              text: "Launch"
++              foreground: root.foreground
++              fontFamily: root.fontFamily
++            }
++
++            Grid {
++              id: quickLaunchGrid
++              width: parent.width
++              columns: 2
++              columnSpacing: Style.space(10)
++              rowSpacing: Style.space(10)
++
++              Repeater {
++                model: root.quickLaunchItems
++
++                QuickLaunchTile {
++                  required property var modelData
++                  required property int index
++                  width: (quickLaunchGrid.width - quickLaunchGrid.columnSpacing) / 2
++                  iconId: modelData.iconId
++                  title: modelData.title
++                  subtitle: modelData.subtitle
++                  tooltip: modelData.tooltip
++                  hasCursor: root.hasKey("quick", index)
++                  onHovered: root.pointAt("quick", index)
++                  onClicked: root.launchQuickItem(index)
++                }
++              }
++            }
++          }
++
+           Repeater {
+             id: providerSections
+             model: root.addStage === "" ? root.providers : []
+@@ -1675,6 +1776,81 @@ Panel {
+     }
+   }
+ 
++  // A quick-launch tile in the 2x2 launcher grid: provider mark, name, and mode.
++  component QuickLaunchTile: Rectangle {
++    id: quickTile
++    signal clicked()
++    signal hovered()
++    property string iconId: ""
++    property string title: ""
++    property string subtitle: ""
++    property string tooltip: ""
++    property bool hasCursor: false
++    implicitHeight: quickTileBody.implicitHeight + Style.space(16)
++    radius: Style.cornerRadius
++    color: hasCursor ? root.alpha(Commons.Color.accent, 0.14) : root.alpha(root.foreground, 0.05)
++    border.width: hasCursor ? Math.max(1, Style.hoverBorderWidth) : 0
++    border.color: root.alpha(Commons.Color.accent, 0.45)
++    onHasCursorChanged: if (hasCursor) root.revealItem(quickTile)
++
++    Row {
++      id: quickTileBody
++      anchors.left: parent.left
++      anchors.right: parent.right
++      anchors.verticalCenter: parent.verticalCenter
++      anchors.leftMargin: Style.space(12)
++      anchors.rightMargin: Style.space(12)
++      spacing: Style.space(10)
++
++      ProviderIcon {
++        anchors.verticalCenter: parent.verticalCenter
++        provider: ({ providerId: quickTile.iconId })
++        size: Style.font.heading
++      }
++
++      Column {
++        anchors.verticalCenter: parent.verticalCenter
++        width: Math.max(0, parent.width - Style.font.heading - parent.spacing)
++        spacing: Style.space(1)
++
++        Text {
++          width: parent.width
++          textFormat: Text.PlainText
++          text: quickTile.title
++          color: quickTile.hasCursor ? Commons.Color.accent : root.foreground
++          font.family: root.fontFamily
++          font.pixelSize: Style.font.bodySmall
++          font.bold: true
++          elide: Text.ElideRight
++        }
++
++        Text {
++          width: parent.width
++          textFormat: Text.PlainText
++          text: quickTile.subtitle
++          color: root.dim
++          font.family: root.fontFamily
++          font.pixelSize: Style.font.caption
++          elide: Text.ElideRight
++        }
++      }
++    }
++
++    MouseArea {
++      id: quickTileMouse
++      anchors.fill: parent
++      hoverEnabled: true
++      cursorShape: Qt.PointingHandCursor
++      onEntered: quickTile.hovered()
++      onClicked: quickTile.clicked()
++    }
++
++    PanelToolTip {
++      visible: quickTile.tooltip !== "" && quickTileMouse.containsMouse
++      text: quickTile.tooltip
++    }
++  }
++
+   // The tinted square in the hero's corner: start an agent, add a subscription.
+   component HeroButton: Rectangle {
+     id: heroButton
+diff --git a/assets/gemini.svg b/assets/gemini.svg
+new file mode 100644
+index 0000000..8e274a1
+--- /dev/null
++++ b/assets/gemini.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="12" y1="52" x2="52" y2="12" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3186FF"/><stop offset="0.55" stop-color="#7B88FF"/><stop offset="1" stop-color="#C49BFF"/></linearGradient></defs><path fill="url(#g)" d="M57.067 28.610C52.136 26.488 47.822 23.576 44.122 19.878C40.425 16.181 37.513 11.865 35.390 6.934C34.575 5.044 33.921 3.102 33.419 1.110C33.255 0.459 32.671 0.001 32 0.001C31.329 0.001 30.745 0.459 30.581 1.110C30.079 3.102 29.425 5.043 28.610 6.934C26.487 11.865 23.575 16.181 19.878 19.878C16.180 23.576 11.864 26.488 6.933 28.610C5.044 29.425 3.101 30.080 1.109 30.582C0.458 30.746 0 31.329 0 32.001C0 32.672 0.458 33.255 1.109 33.419C3.101 33.921 5.042 34.576 6.933 35.391C11.864 37.513 16.178 40.425 19.878 44.123C23.577 47.820 26.487 52.136 28.610 57.067C29.425 58.957 30.079 60.899 30.581 62.891C30.745 63.542 31.329 64 32 64C32.671 64 33.255 63.542 33.419 62.891C33.921 60.899 34.575 58.958 35.390 57.067C37.513 52.136 40.425 47.822 44.122 44.123C47.820 40.425 52.136 37.513 57.067 35.391C58.956 34.576 60.899 33.921 62.891 33.419C63.542 33.255 64 32.672 64 32.001C64 31.329 63.542 30.746 62.891 30.582C60.899 30.080 58.958 29.425 57.067 28.610Z"/></svg>
